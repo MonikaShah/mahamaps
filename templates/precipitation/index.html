@@ -173,10 +173,17 @@
         preferCanvas: true   // 🔥 improves performance
     }).setView([22, 78], 5);
     // Base map
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-        attribution: "&copy; OpenStreetMap & Carto",
-        maxZoom: 19
-    }).addTo(refMap);
+    // L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+    //     attribution: "&copy; OpenStreetMap & Carto",
+    //     maxZoom: 19
+    // }).addTo(refMap);
+    L.tileLayer(
+        "https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}",
+        {
+            maxZoom: 20,
+            attribution: "&copy; Google"
+        }
+    ).addTo(refMap);
 
     // ✅ WMS Layer (FAST)
     L.tileLayer.wms("https://geonode.communitygis.in/geoserver/geonode/wms", {

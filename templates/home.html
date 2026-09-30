@@ -486,53 +486,7 @@ Interactive Spatial Explorer
 
 
 <div class="map-layout">
-
-
-
-    <div class="sidebar">
-        <h3>Map Layers</h3>
-        <!-- <div class="layer" role="button" tabindex="0" onclick="window.location='/temperature/'" onkeydown="if(event.key==='Enter' || event.key===' '){ window.location='/temperature/';}">
-            
-            🌡️ Temperature
-    
-            </div> -->
-        
-        <div class="layer" role="button" tabindex="0" onclick="window.location='/precipitation-gridded-nc/'" onkeydown="if(event.key==='Enter' || event.key===' '){ window.location='/precipitation-gridded-nc/';}">
-            
-        🌧 Rainfall
-
-        </div>
-
-
-        <div class="layer" role="button" tabindex="0" onclick="window.location='/ff/'" onkeydown="if(event.key==='Enter' || event.key===' '){ window.location='/ff/';}">
-
-        🔥 Forest Fire
-
-        </div>
-
-
-        <div class="layer" role="button" tabindex="0" onclick="window.location='/gwpz/'" onkeydown="if(event.key==='Enter' || event.key===' '){ window.location='/gwpz/';}">
-
-        💧 Ground Water
-
-        </div>
-
-
-        <!-- {% static "Maha_Suscept.pdf" as landslide_pdf %} -->
-
-        <div class="layer" role="button" tabindex="0" onclick="window.location='/landslide/'" onkeydown="if(event.key==='Enter' || event.key===' '){ window.location='/landslide/';}">
-
-            ⛰️ Landslide
-        </div>
-        <div class="layer coming-soon" aria-disabled="true">
-            <span> Temperature</span>
-            <span class="coming-soon-badge">Coming Soon</span>
-        </div>
-        <!-- <hr>
-        <h4>Meet Our Team</h4> -->
-
-    </div>
-
+    {% include "includes/map_layers.html" %}
 
 
 

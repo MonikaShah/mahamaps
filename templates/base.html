@@ -188,7 +188,168 @@ body{
 }
 
 
+/* ===========================
+   MAP LAYERS SIDEBAR
+=========================== */
 
+.sidebar {
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.08);
+    padding: 25px;
+}
+
+.sidebar h3 {
+    color: #004466;
+    margin-bottom: 20px;
+}
+
+
+/* ===========================
+   MAP LAYER LINKS
+=========================== */
+
+.layer {
+    display: block;
+    padding: 14px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+
+    background: #f1f5f9;
+    color: #222;
+
+    text-decoration: none;
+
+    transition: .25s;
+}
+
+.layer:hover {
+    background: #dbeafe;
+}
+
+
+/* ===========================
+   ACTIVE MAP LAYER
+=========================== */
+
+.layer.active {
+    background: #0077b6;
+    color: #fff;
+    font-weight: bold;
+}
+
+
+/* ===========================
+   COMING SOON LAYER
+=========================== */
+
+.layer.coming-soon {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    background: #f3f5f7;
+    color: #8a8f94;
+
+    border: 1px solid #edf0f2;
+
+    opacity: .85;
+
+    cursor: not-allowed;
+
+    user-select: none;
+
+    box-shadow: none;
+
+    transition: all .2s ease;
+}
+
+
+/* Coming Soon layer name */
+
+.layer.coming-soon .layer-name {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    color: #858b91;
+    font-weight: 400;
+}
+
+
+/* Coming Soon badge */
+
+.layer.coming-soon .coming-soon-badge {
+    flex-shrink: 0;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 4px 9px;
+
+    border-radius: 12px;
+
+    background: #e9ecef;
+
+    border: 1px solid #dfe3e6;
+
+    color: #92979c;
+
+    font-size: 10px;
+
+    font-weight: 600;
+
+    line-height: 1;
+
+    white-space: nowrap;
+
+    letter-spacing: .1px;
+}
+
+
+/* ===========================
+   MAP LAYERS - MOBILE
+=========================== */
+
+@media (max-width: 600px) {
+
+    .layer.coming-soon {
+        gap: 6px;
+    }
+
+    .layer.coming-soon .layer-name {
+        font-size: 14px;
+    }
+
+    .layer.coming-soon .coming-soon-badge {
+        padding: 4px 7px;
+        font-size: 9px;
+    }
+
+}
+
+
+/* ===========================
+   VERY SMALL MOBILE
+=========================== */
+
+@media (max-width: 380px) {
+
+    .layer.coming-soon .layer-name {
+        font-size: 13px;
+    }
+
+    .layer.coming-soon .coming-soon-badge {
+        padding: 3px 6px;
+        font-size: 8px;
+    }
+
+}
 /* ===========================
    FOOTER
 =========================== */

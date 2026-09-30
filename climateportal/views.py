@@ -1222,8 +1222,171 @@ def village_boundary_api(request):
 
         geojson = cursor.fetchone()[0]
 
-    return JsonResponse(geojson)
+    # return JsonResponse(geojson)
 
+def village_boundary_api(request):
+
+    district = request.GET.get("district")
+    tehsil = request.GET.get("tehsil")
+    village = request.GET.get("village")
+
+    sql = """
+        SELECT
+            json_build_object(
+
+                -- =================================================
+                -- FEATURE COLLECTION
+                -- =================================================
+
+                'type',
+                'FeatureCollection',
+
+
+                -- =================================================
+                -- VILLAGE ID
+                -- =================================================
+
+                'village_id',
+                (
+                    SELECT id
+                    FROM mh_village_soi1sept26
+                    WHERE district = %s
+                      AND tehsil = %s
+                      AND village = %s
+                    ORDER BY id
+                    LIMIT 1
+                ),
+
+
+                -- =================================================
+                -- LGD INFORMATION
+                -- =================================================
+
+                'lgd',
+                (
+                    SELECT
+                        json_build_object(
+
+                            'lgd_village_code',
+                            vm.village_code,
+
+                            'census_2001_code',
+                            vm.census_2001_code,
+
+                            'census_2011_code',
+                            vm.census_2011_code,
+
+                            'pesa_status',
+                            vm.pesa_status
+
+                        )
+
+                    FROM mh_village_soi1sept26 m
+
+                    LEFT JOIN lgd_village_master vm
+                        ON LOWER(TRIM(m.village)) =
+                           LOWER(TRIM(vm.village_name_english))
+
+                       AND LOWER(TRIM(m.tehsil)) =
+                           LOWER(TRIM(vm.sub_district))
+
+                       AND LOWER(TRIM(m.district)) =
+                           LOWER(TRIM(vm.district))
+
+                    WHERE m.district = %s
+                      AND m.tehsil = %s
+                      AND m.village = %s
+
+                    ORDER BY m.id
+
+                    LIMIT 1
+                ),
+
+
+                -- =================================================
+                -- GEOMETRY FEATURES
+                -- =================================================
+
+                'features',
+
+                COALESCE(
+
+                    (
+                        SELECT json_agg(
+
+                            json_build_object(
+
+                                'type',
+                                'Feature',
+
+                                'geometry',
+                                ST_AsGeoJSON(m.geom)::json,
+
+                                'properties',
+                                json_build_object(
+
+                                    'id',
+                                    m.id,
+
+                                    'district',
+                                    m.district,
+
+                                    'tehsil',
+                                    m.tehsil,
+
+                                    'village',
+                                    m.village
+
+                                )
+
+                            )
+
+                        )
+
+                        FROM mh_village_soi1sept26 m
+
+                        WHERE m.district = %s
+                          AND m.tehsil = %s
+                          AND m.village = %s
+                    ),
+
+                    '[]'::json
+                )
+
+            )
+    """
+
+    params = [
+
+        # village_id
+        district,
+        tehsil,
+        village,
+
+        # LGD
+        district,
+        tehsil,
+        village,
+
+        # features
+        district,
+        tehsil,
+        village
+
+    ]
+
+    with connection.cursor() as cursor:
+
+        cursor.execute(
+            sql,
+            params
+        )
+
+        geojson = cursor.fetchone()[0]
+
+    return JsonResponse(
+        geojson
+    )
 def precipitation_gridded(request):
     return render(
         request,

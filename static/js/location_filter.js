@@ -872,27 +872,54 @@ async function selectVillageFromLocation(
         // village/rainfall logic.
         // -------------------------------------
 
-        const boundaryResponse =
+            const boundaryResponse =
             await fetch(
                 `/api/village-boundary/?district=${encodeURIComponent(district)}&tehsil=${encodeURIComponent(tehsil)}&village=${encodeURIComponent(village)}`
             );
+            
+            if(!boundaryResponse.ok){
+            
+                console.error(
+                    "Village boundary HTTP error:",
+                    boundaryResponse.status
+                );
+            
+                return;
+            }
+            
+            
+            const data =
+                await boundaryResponse.json();
 
-
-        if(!boundaryResponse.ok){
-
-            console.error(
-                "Village boundary HTTP error:",
-                boundaryResponse.status
+            console.log(
+                "=============================================="
+            );
+            
+            console.log(
+                "VILLAGE API RESPONSE:",
+                data
+            );
+            
+            console.log(
+                "VILLAGE API LGD:",
+                data.lgd
+            );
+            
+            console.log(
+                "VILLAGE API LGD JSON:",
+                JSON.stringify(
+                    data.lgd,
+                    null,
+                    2
+                )
+            );
+            
+            console.log(
+                "=============================================="
             );
 
-            return;
-        }
 
-
-        const data =
-            await boundaryResponse.json();
-
-
+        
         // -------------------------------------
         // Existing rainfall function
         // -------------------------------------

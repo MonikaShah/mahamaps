@@ -823,7 +823,7 @@ function extractVillageId(
 function extractVillageCoordinates(
     data
 ) {
-
+    console.log("data is", data);
     // --------------------------------------------------------
     // Direct coordinates
     // --------------------------------------------------------
@@ -1099,10 +1099,64 @@ function drawVillageBoundary(
 // DRAW VILLAGE MARKER
 // ============================================================
 
+// function drawVillageMarker(
+//     latitude,
+//     longitude,
+//     villageName
+// ) {
+
+//     clearVillageMarker();
+
+
+//     villageMarker =
+//         L.circleMarker(
+//             [
+//                 latitude,
+//                 longitude
+//             ],
+//             {
+
+//                 radius:
+//                     7,
+
+//                 weight:
+//                     2,
+
+//                 fillOpacity:
+//                     0.9
+
+//             }
+//         );
+
+
+//     villageMarker.bindPopup(
+//         `
+//         <strong>${escapeHtml(villageName)}</strong>
+//         <br>
+//         Latitude:
+//         ${latitude.toFixed(6)}
+//         <br>
+//         Longitude:
+//         ${longitude.toFixed(6)}
+//         `
+//     );
+
+
+//     villageMarker.addTo(
+//         rainfallMap
+//     );
+
+
+//     console.log(
+//         "Village marker added."
+//     );
+// }
 function drawVillageMarker(
     latitude,
     longitude,
-    villageName
+    villageName,
+    villageData,
+    
 ) {
 
     clearVillageMarker();
@@ -1129,15 +1183,142 @@ function drawVillageMarker(
         );
 
 
+    // ========================================================
+    // GET  VILLAGE MASTER INFORMATION
+    // ========================================================
+    
+    let properties =
+        {};
+
+
+    if (
+        villageData &&
+        villageData.features &&
+        villageData.features.length > 0 &&
+        villageData.features[0].properties
+    ) {
+
+        properties =
+            villageData.features[0].properties;
+    }
+
+
+    // ========================================================
+    // LGD / CENSUS INFORMATION
+    // ========================================================
+    const lgd =
+    villageData &&
+    villageData.lgd
+        ? villageData.lgd
+        : {};
+
+    const lgdVillageCode =
+    lgd.lgd_village_code !== null &&
+    lgd.lgd_village_code !== undefined
+        ? lgd.lgd_village_code
+        : "Not Available";
+
+
+    const census2001 =
+        lgd.census_2001_code !== null &&
+        lgd.census_2001_code !== undefined
+            ? lgd.census_2001_code
+            : "Not Available";
+
+
+    const census2011 =
+        lgd.census_2011_code !== null &&
+        lgd.census_2011_code !== undefined
+            ? lgd.census_2011_code
+            : "Not Available";
+
+
+    const pesaStatus =
+        lgd.pesa_status !== null &&
+        lgd.pesa_status !== undefined &&
+        lgd.pesa_status !== ""
+            ? lgd.pesa_status
+            : "Not Available";
+
+            let pesaStatusDisplay = "Not Available";
+
+            if (pesaStatus === "N") {
+                pesaStatusDisplay = "Not Covered";
+            }
+            else if (pesaStatus === "F") {
+                pesaStatusDisplay = "Fully Covered";
+            }
+            else if (pesaStatus === "P") {
+                pesaStatusDisplay = "Partially Covered";
+            }
+
+    // ========================================================
+    // POPUP
+    // ========================================================
+
     villageMarker.bindPopup(
         `
-        <strong>${escapeHtml(villageName)}</strong>
-        <br>
-        Latitude:
-        ${latitude.toFixed(6)}
-        <br>
-        Longitude:
-        ${longitude.toFixed(6)}
+        <div style="
+            min-width: 260px;
+            line-height: 1.6;
+        ">
+
+            <div style="
+                font-size: 16px;
+                font-weight: 600;
+                margin-bottom: 6px;
+            ">
+                ${escapeHtml(villageName)}
+            </div>
+
+
+            <hr style="
+                margin: 6px 0;
+            ">
+
+
+            
+            <div>
+                <strong>Census 2011 Code:</strong>
+                ${escapeHtml(
+                    String(census2011)
+                )}
+            </div>
+
+
+            <div>
+                <strong>Census 2001 Code:</strong>
+                ${escapeHtml(
+                    String(census2001)
+                )}
+            </div>
+
+
+            <div>
+                <strong>PESA Status:</strong>
+                ${escapeHtml(
+                    String(pesaStatusDisplay)
+                )}
+            </div>
+
+
+            <hr style="
+                margin: 6px 0;
+            ">
+
+
+            <div>
+                <strong>Latitude:</strong>
+                ${latitude.toFixed(6)}
+            </div>
+
+
+            <div>
+                <strong>Longitude:</strong>
+                ${longitude.toFixed(6)}
+            </div>
+
+        </div>
         `
     );
 
@@ -1150,8 +1331,27 @@ function drawVillageMarker(
     console.log(
         "Village marker added."
     );
-}
 
+
+    console.log(
+        "LGD information:",
+        {
+
+            lgdVillageCode:
+                lgdVillageCode,
+
+            census2001:
+                census2001,
+
+            census2011:
+                census2011,
+
+            pesaStatus:
+                pesaStatus
+
+        }
+    );
+}
 
 // ============================================================
 // ESCAPE HTML
@@ -4617,11 +4817,27 @@ async function onVillageSelected(
     // ========================================================
     // MARKER
     // ========================================================
-
+    console.log(
+        "DATA BEFORE MARKER:",
+        data
+    );
+    
+    console.log(
+        "LGD BEFORE MARKER:",
+        data.lgd
+    );
+    
     drawVillageMarker(
         selectedLatitude,
         selectedLongitude,
-        villageName
+        villageName,
+        data
+    );
+    drawVillageMarker(
+        selectedLatitude,
+        selectedLongitude,
+        villageName,
+        data
     );
 
 

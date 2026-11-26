@@ -1111,18 +1111,34 @@ function initializeLocationMapClick(){
 // so rainfallMap may not exist immediately.
 // =============================================
 
-function waitForLocationMap(){
+// =============================================
+// Wait for Rainfall Map
+// =============================================
 
-    if(
-        initializeLocationMapClick()
-    ){
+function waitForLocationMap(attempt = 0){
+
+    const maxAttempts = 40;
+
+    if(initializeLocationMapClick()){
+
+        console.log(
+            "Location filter successfully connected to rainfall map."
+        );
 
         return;
     }
 
+    if(attempt >= maxAttempts){
+
+        console.error(
+            "Could not connect location filter to rainfall map after 12 seconds."
+        );
+
+        return;
+    }
 
     setTimeout(
-        waitForLocationMap,
+        () => waitForLocationMap(attempt + 1),
         300
     );
 

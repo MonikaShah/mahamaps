@@ -306,6 +306,7 @@ function initializeRainfallMap() {
         ],
         7
     );
+    console.log("Rainfall map initialized.");
 
 
     console.log(

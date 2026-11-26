@@ -784,5 +784,52 @@
     .rainfall-sidebar h5 {
         font-size: 18px;
     }
-
+    .rainfall-statistics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 15px 0 20px;
+    }
+    
+    .rainfall-stat-card {
+        background: #ffffff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 14px;
+        text-align: center;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+    
+    .stat-label {
+        font-size: 13px;
+        color: #555;
+        margin-bottom: 8px;
+    }
+    
+    .stat-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: #176b45;
+    }
+    
+    .stat-unit {
+        font-size: 12px;
+        color: #777;
+        margin-top: 4px;
+    }
+    
+    @media (max-width: 600px) {
+        .rainfall-statistics {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+    
+        .rainfall-stat-card {
+            padding: 10px;
+        }
+    
+        .stat-value {
+            font-size: 20px;
+        }
+    }
 }

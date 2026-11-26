@@ -610,6 +610,166 @@ Historical Daily Rainfall Analysis across Maharashtra
 
 }
 
+/* =====================================================
+   RAINFALL TIME SERIES STATISTICS
+===================================================== */
+
+#rainfallStatistics {
+    margin: 24px 0;
+    padding: 22px;
+    background: #f5f8fc;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+}
+
+/* Section heading */
+#rainfallStatistics .stats-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+#rainfallStatistics .stats-heading h3 {
+    margin: 0;
+    color: #16345c;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+#rainfallStatistics .stats-subtitle {
+    color: #64748b;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+/* Statistics grid */
+.rainfall-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+/* Individual cards */
+.rainfall-stat-card {
+    position: relative;
+    min-width: 0;
+    padding: 18px 16px;
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 11px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rainfall-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+/* Card labels */
+.rainfall-stat-label {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+/* Main values */
+.rainfall-stat-value {
+    color: #16345c;
+    font-size: 27px;
+    font-weight: 750;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.rainfall-stat-unit {
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 500;
+    margin-top: 6px;
+}
+
+/* Supporting information */
+.rainfall-stat-note {
+    color: #94a3b8;
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+/* Highlight cards */
+.rainfall-stat-card.total {
+    border-left: 4px solid #2563eb;
+}
+
+.rainfall-stat-card.average {
+    border-left: 4px solid #0d9488;
+}
+
+.rainfall-stat-card.rainy {
+    border-left: 4px solid #0891b2;
+}
+
+.rainfall-stat-card.wettest {
+    border-left: 4px solid #d97706;
+}
+
+/* Wettest day date */
+#statWettestDate {
+    color: #64748b;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+/* Tablet */
+@media (max-width: 992px) {
+    .rainfall-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+    #rainfallStatistics {
+        padding: 14px;
+        margin: 16px 0;
+    }
+
+    #rainfallStatistics .stats-heading h3 {
+        font-size: 17px;
+    }
+
+    .rainfall-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+    }
+
+    .rainfall-stat-card {
+        padding: 13px 11px;
+    }
+
+    .rainfall-stat-label {
+        font-size: 10px;
+        margin-bottom: 9px;
+    }
+
+    .rainfall-stat-value {
+        font-size: 21px;
+    }
+
+    .rainfall-stat-unit {
+        font-size: 11px;
+    }
+}
+
+
 </style>
 
 {% endblock %}
@@ -958,6 +1118,60 @@ Historical Daily Rainfall Analysis across Maharashtra
                 time series.
 
             </p>
+            
+            <div id="rainfallStatistics">
+
+                <div class="stats-heading">
+                    <div>
+                        <h3>Rainfall Time Series</h3>
+                        <div class="stats-subtitle">
+                            Monthly rainfall • 253 daily records
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rainfall-stats-grid">
+
+                    <div class="rainfall-stat-card total">
+                        <div class="rainfall-stat-label">Total Rainfall</div>
+                        <div class="rainfall-stat-value" id="statTotalRainfall">--</div>
+                        <div class="rainfall-stat-unit">mm</div>
+                    </div>
+
+                    <div class="rainfall-stat-card average">
+                        <div class="rainfall-stat-label">Average Daily Rainfall</div>
+                        <div class="rainfall-stat-value" id="statAverageDaily">--</div>
+                        <div class="rainfall-stat-unit">mm/day</div>
+                    </div>
+
+                    <div class="rainfall-stat-card average">
+                        <div class="rainfall-stat-label">Average on Rainy Days</div>
+                        <div class="rainfall-stat-value" id="statAverageRainyDay">--</div>
+                        <div class="rainfall-stat-unit">mm/rainy day</div>
+                    </div>
+
+                    <div class="rainfall-stat-card rainy">
+                        <div class="rainfall-stat-label">Rainy Days</div>
+                        <div class="rainfall-stat-value" id="statRainyDays">--</div>
+                        <div class="rainfall-stat-unit">days</div>
+                    </div>
+
+                    <div class="rainfall-stat-card">
+                        <div class="rainfall-stat-label">Valid Observation Days</div>
+                        <div class="rainfall-stat-value" id="statValidDays">--</div>
+                        <div class="rainfall-stat-unit" id="statCoverage">
+                            of calendar days
+                        </div>
+                    </div>
+
+                    <div class="rainfall-stat-card wettest">
+                        <div class="rainfall-stat-label">Wettest Day</div>
+                        <div class="rainfall-stat-value" id="statWettestValue">--</div>
+                        <div id="statWettestDate">--</div>
+                    </div>
+
+                </div>
+            </div>
 
 
             <div id="rainfallChart"></div>

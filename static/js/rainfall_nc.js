@@ -2873,99 +2873,95 @@ function updateRainfallModeMessage(
 // // UPDATE STATISTICS
 // // ============================================================
 
-// function updateRainfallStatistics(
-//     data
-// ) {
+// ============================================================
+// UPDATE VISIBLE-PERIOD STATISTICS
+// ============================================================
 
-//     ensureRainfallStats();
+function updateRainfallStatistics(data) {
 
+    const container = document.getElementById(
+        "rainfallStatistics"
+    );
 
-//     const statistics =
-//         calculateRainfallStatistics(
-//             data
-//         );
+    if (!container) {
+        return;
+    }
 
+    const stats = calculateRainfallStatistics(data);
 
-//     const totalElement =
-//         document.getElementById(
-//             "stat-total"
-//         );
+    if (!stats) {
+        return;
+    }
 
+    function setValue(id, value) {
 
-//     const wettestElement =
-//         document.getElementById(
-//             "stat-wettest"
-//         );
+        const element = document.getElementById(id);
 
+        if (element) {
+            element.textContent = value;
+        }
+    }
 
-//     const rainyElement =
-//         document.getElementById(
-//             "stat-rainy"
-//         );
+    function formatNumber(value) {
 
+        if (
+            value === null ||
+            !Number.isFinite(value)
+        ) {
+            return "--";
+        }
 
-//     const averageElement =
-//         document.getElementById(
-//             "stat-avg"
-//         );
+        return value.toFixed(2);
+    }
 
+    setValue(
+        "statTotalRainfall",
+        formatNumber(stats.total)
+    );
 
-//     if (
-//         totalElement
-//     ) {
+    setValue(
+        "statAverageDaily",
+        formatNumber(stats.averageDaily)
+    );
 
-//         totalElement.textContent =
-//             statistics.total.toLocaleString(
-//                 undefined,
-//                 {
-//                     maximumFractionDigits:
-//                         1
-//                 }
-//             );
-//     }
+    setValue(
+        "statAverageRainyDay",
+        formatNumber(stats.averageRainyDay)
+    );
 
+    setValue(
+        "statRainyDays",
+        stats.rainyDays
+    );
 
-//     if (
-//         wettestElement
-//     ) {
+    setValue(
+        "statValidDays",
+        stats.validDays
+    );
 
-//         if (
-//             statistics.wettest.time !== null
-//         ) {
+    setValue(
+        "statCoverage",
+        "of " + stats.calendarDays + " calendar days"
+    );
 
-//             wettestElement.textContent =
-//                 `${statistics.wettest.value.toFixed(1)} (${Highcharts.dateFormat(
-//                     "%d %b %Y",
-//                     statistics.wettest.time
-//                 )})`;
+    if (stats.wettest.value !== null) {
 
-//         } else {
+        setValue(
+            "statWettestValue",
+            formatNumber(stats.wettest.value) + " mm"
+        );
 
-//             wettestElement.textContent =
-//                 "—";
-//         }
-//     }
+        setValue(
+            "statWettestDate",
+            stats.wettest.date
+        );
 
+    } else {
 
-//     if (
-//         rainyElement
-//     ) {
-
-//         rainyElement.textContent =
-//             statistics.rainyDays.toLocaleString();
-//     }
-
-
-//     if (
-//         averageElement
-//     ) {
-
-//         averageElement.textContent =
-//             statistics.rainyDays > 0
-//                 ? statistics.average.toFixed(1)
-//                 : "—";
-//     }
-// }
+        setValue("statWettestValue", "--");
+        setValue("statWettestDate", "--");
+    }
+}
 
 
 // ============================================================
@@ -3451,50 +3447,35 @@ function drawRainfallChart(
                     tickPixelInterval:
                         80,
 
-                    events: {
+                        events: {
 
-                        afterSetExtremes:
-                            function(e) {
-
+                            afterSetExtremes: function(e) {
+                        
                                 if (
                                     !e ||
                                     e.min === undefined ||
                                     e.max === undefined
                                 ) {
-
                                     return;
                                 }
-
-
-                                const min =
-                                    e.min;
-
-
-                                const max =
-                                    e.max;
-
-
-                                const mode =
-                                    getModeFromExtremes(
-                                        min,
-                                        max
-                                    );
-
-
-                                if (
-                                    mode !==
-                                    rainfallCurrentMode
-                                ) {
-
-                                    updateRainfallChartResolution(
-                                        mode
-                                    );
-
+                        
+                                const mode = getModeFromExtremes(
+                                    e.min,
+                                    e.max
+                                );
+                        
+                                if (mode !== rainfallCurrentMode) {
+                        
+                                    updateRainfallChartResolution(mode);
+                        
                                 }
-
+                        
+                                // Recalculate statistics for the visible period
+                                updateRainfallStatistics(rainfallData);
+                        
                             }
-
-                    },
+                        
+                        },
 
                     labels: {
 
@@ -4035,7 +4016,7 @@ function updateRainfallChartResolution(
     updateRainfallModeMessage(
         mode
     );
-
+    updateRainfallStatistics(rainfallData);
 
     console.log(
         "Rainfall chart resolution updated:",
@@ -4432,9 +4413,9 @@ async function loadVillageRainfall(
         // DAILY DATA
         // ====================================================
 
-        rainfallData =
-            result.data;
-
+        rainfallData =  result.data;
+        // Update statistics for the selected date range
+        updateRainfallStatistics(rainfallData);
 
         console.log(
             "Daily records:",
@@ -4833,12 +4814,7 @@ async function onVillageSelected(
         villageName,
         data
     );
-    drawVillageMarker(
-        selectedLatitude,
-        selectedLongitude,
-        villageName,
-        data
-    );
+    
 
 
     // ========================================================
@@ -5036,8 +5012,259 @@ if (
         }
     );
 }
+// ============================================================
+// RAINFALL STATISTICS FOR SELECTED DATE RANGE
+// ============================================================
+
+function calculateRainfallStatistics(data) {
+
+    if (!Array.isArray(data)) {
+        data = [];
+    }
+
+    let total = 0;
+    let validDays = 0;
+    let rainyDays = 0;
+
+    let wettest = {
+        date: null,
+        value: null
+    };
+
+    for (const item of data) {
+
+        const rainfall = parseRainfall(item.rainfall);
+
+        // Ignore missing values and IMD sentinel values
+        if (rainfall === null) {
+            continue;
+        }
+
+        total += rainfall;
+        validDays++;
+
+        // A rainy day has rainfall greater than zero
+        if (rainfall > 0) {
+            rainyDays++;
+        }
+
+        if (
+            wettest.value === null ||
+            rainfall > wettest.value
+        ) {
+            wettest = {
+                date: item.date,
+                value: rainfall
+            };
+        }
+    }
+
+    // Get selected date range
+    const dateRange = getSelectedDateRange();
+
+    let calendarDays = 0;
+
+    if (dateRange) {
+
+        const start = new Date(
+            dateRange.start + "T00:00:00Z"
+        );
+
+        const end = new Date(
+            dateRange.end + "T00:00:00Z"
+        );
+
+        if (
+            !isNaN(start.getTime()) &&
+            !isNaN(end.getTime()) &&
+            end >= start
+        ) {
+            calendarDays =
+                Math.round(
+                    (end.getTime() - start.getTime()) /
+                    86400000
+                ) + 1;
+        }
+    }
+
+    return {
+
+        total: total,
+
+        validDays: validDays,
+
+        calendarDays: calendarDays,
+
+        rainyDays: rainyDays,
+
+        // Mean across days with valid rainfall observations.
+        // This includes valid dry days (0 mm).
+        averageDaily:
+            validDays > 0
+                ? total / validDays
+                : null,
+
+        // Mean rainfall only across days with rainfall > 0.
+        averageRainyDay:
+            rainyDays > 0
+                ? total / rainyDays
+                : null,
+
+        wettest: wettest
+    };
+}
 
 
+// ============================================================
+// CREATE / UPDATE STATISTICS DISPLAY
+// ============================================================
+
+// ============================================================
+// CALCULATE STATISTICS FOR VISIBLE HIGHSTOCK PERIOD
+// ============================================================
+
+function calculateRainfallStatistics(data) {
+
+    if (!Array.isArray(data)) {
+        data = [];
+    }
+
+    // --------------------------------------------------------
+    // Get currently visible chart range
+    // --------------------------------------------------------
+
+    let minTime = null;
+    let maxTime = null;
+
+    if (
+        rainfallHighstock &&
+        rainfallHighstock.xAxis &&
+        rainfallHighstock.xAxis[0]
+    ) {
+
+        const extremes =
+            rainfallHighstock.xAxis[0].getExtremes();
+
+        minTime = extremes.min;
+        maxTime = extremes.max;
+    }
+
+    // Fallback to selected date inputs
+    if (
+        minTime === null ||
+        maxTime === null
+    ) {
+
+        const dateRange = getSelectedDateRange();
+
+        if (dateRange) {
+            minTime = rainfallDateToUTC(dateRange.start);
+            maxTime = rainfallDateToUTC(dateRange.end);
+
+            // Include the complete final day
+            if (maxTime !== null) {
+                maxTime += RAINFALL_ONE_DAY - 1;
+            }
+        }
+    }
+
+    if (minTime === null || maxTime === null) {
+        return null;
+    }
+
+    // --------------------------------------------------------
+    // Calculate calendar days in visible period
+    // --------------------------------------------------------
+
+    const firstDay = Math.floor(
+        minTime / RAINFALL_ONE_DAY
+    ) * RAINFALL_ONE_DAY;
+
+    const lastDay = Math.floor(
+        maxTime / RAINFALL_ONE_DAY
+    ) * RAINFALL_ONE_DAY;
+
+    const calendarDays =
+        Math.round(
+            (lastDay - firstDay) / RAINFALL_ONE_DAY
+        ) + 1;
+
+    // --------------------------------------------------------
+    // Filter original DAILY records
+    // --------------------------------------------------------
+
+    let total = 0;
+    let validDays = 0;
+    let rainyDays = 0;
+
+    let wettest = {
+        date: null,
+        value: null
+    };
+
+    for (const item of data) {
+
+        const time = rainfallDateToUTC(item.date);
+
+        if (time === null) {
+            continue;
+        }
+
+        // Only include records within visible chart range
+        if (
+            time < firstDay ||
+            time > lastDay
+        ) {
+            continue;
+        }
+
+        const rainfall = parseRainfall(item.rainfall);
+
+        if (rainfall === null) {
+            continue;
+        }
+
+        total += rainfall;
+        validDays++;
+
+        if (rainfall > 0) {
+            rainyDays++;
+        }
+
+        if (
+            wettest.value === null ||
+            rainfall > wettest.value
+        ) {
+            wettest = {
+                date: item.date,
+                value: rainfall
+            };
+        }
+    }
+
+    return {
+
+        total: total,
+
+        calendarDays: calendarDays,
+
+        validDays: validDays,
+
+        rainyDays: rainyDays,
+
+        averageDaily:
+            validDays > 0
+                ? total / validDays
+                : null,
+
+        averageRainyDay:
+            rainyDays > 0
+                ? total / rainyDays
+                : null,
+
+        wettest: wettest
+    };
+}
 // ============================================================
 // RAINFALL CHECKBOX
 //
